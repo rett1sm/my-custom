@@ -1,12 +1,17 @@
-# Мой Кастом
+# MyCustom
 
 Личное iPhone-приложение для расписания, домашних заданий, оценок и заметок.
 
 ## Сборка
-Проект использует SwiftUI и XcodeGen. GitHub Actions автоматически собирает приложение для iOS Simulator при push в `main`.
 
-1. Установи XcodeGen: `brew install xcodegen`
-2. Выполни: `xcodegen generate`
-3. Открой `MoiCustom.xcodeproj` в Xcode и запусти на симуляторе.
+Проект написан на SwiftUI и генерируется через XcodeGen.
 
-> Сборка в GitHub Actions создаёт артефакт для симулятора. Для установки на iPhone потребуется подпись приложения сертификатом Apple Developer и provisioning profile.
+```sh
+brew install xcodegen
+xcodegen generate
+open MyCustom.xcodeproj
+```
+
+GitHub Actions собирает unsigned IPA для физического iPhone при push в `main` или вручную через вкладку Actions. Готовый файл находится в Artifacts под именем `MyCustom-unsigned-IPA`.
+
+IPA не подписан сертификатом Apple. Для установки используй совместимый sideloading-инструмент, например LiveContainer. Сборка и установка зависят от версии iOS и возможностей выбранного инструмента.
