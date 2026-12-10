@@ -5,19 +5,28 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Do not cancel a build just because another commit was pushed.
 concurrency:
   group: mycustom-ipa-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   build:
     name: Build unsigned iOS IPA
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer || true
+          xcodebuild -version
 
       - name: Install XcodeGen
         run: |
@@ -29,20 +38,15 @@ jobs:
       - name: Generate project
         run: xcodegen generate
 
-      - name: Restore Xcode build cache
-        uses: actions/cache@v4
-        with:
-          path: build
-          key: ${{ runner.os }}-xcode-16.4-${{ hashFiles('project.yml', 'Sources/**/*.swift') }}
-          restore-keys: |
-            ${{ runner.os }}-xcode-16.4-
+      - name: Verify generated project
+        run: |
+          test -d MyCustom.xcodeproj
+          xcodebuild -list -project MyCustom.xcodeproj
 
       - name: Build for physical iPhone
         run: |
           set -o pipefail
           xcodebuild \
-            -quiet \
-            -jobs "$(sysctl -n hw.ncpu)" \
             -project MyCustom.xcodeproj \
             -scheme MyCustom \
             -configuration Release \
@@ -64,6 +68,7 @@ jobs:
           cp -R "$APP_PATH" Payload/
           /usr/bin/zip -qry MyCustom-unsigned.ipa Payload
           test -s MyCustom-unsigned.ipa
+          unzip -t MyCustom-unsigned.ipa
           unzip -l MyCustom-unsigned.ipa | head -30
 
       - name: Upload IPA
