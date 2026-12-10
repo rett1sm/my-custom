@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MoiCustomApp: App {
+struct MyCustomApp: App {
     @StateObject private var store = AppStore()
     var body: some Scene {
         WindowGroup { MainView().environmentObject(store).preferredColorScheme(.dark) }
@@ -89,7 +89,7 @@ struct Panel<Content: View>: View {
 struct FeedView: View {
     @EnvironmentObject var store: AppStore
     var body: some View {
-        Page(title: "Мой Кастом") {
+        Page(title: "MyCustom") {
             Panel {
                 Text("Привет!").font(.title2.bold())
                 Text("Твой личный школьный кабинет").foregroundStyle(.secondary)
@@ -269,7 +269,7 @@ struct SettingsView: View {
     var body: some View {
         Page(title: "Настройки") {
             Panel {
-                Label("Мой Кастом", systemImage: "sparkles").font(.title2.bold())
+                Label("MyCustom", systemImage: "sparkles").font(.title2.bold())
                 Text("Личный школьный органайзер").foregroundStyle(.secondary)
                 Toggle("Напоминания", isOn: $notificationsEnabled)
             }
