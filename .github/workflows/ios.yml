@@ -19,23 +19,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: |
-          sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer || true
-          xcodebuild -version
-
       - name: Install XcodeGen
         run: |
-          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
           xcodegen --version
 
       - name: Generate project
         run: xcodegen generate
 
+      - name: Restore Xcode build cache
+        uses: actions/cache@v4
+        with:
+          path: build
+          key: ${{ runner.os }}-xcode-16.4-${{ hashFiles('project.yml', 'Sources/**/*.swift') }}
+          restore-keys: |
+            ${{ runner.os }}-xcode-16.4-
+
       - name: Build for physical iPhone
         run: |
           set -o pipefail
           xcodebuild \
+            -quiet \
+            -jobs "$(sysctl -n hw.ncpu)" \
             -project MoiCustom.xcodeproj \
             -scheme MoiCustom \
             -configuration Release \
