@@ -1,21 +1,43 @@
-name: iOS Build
+name: iOS Build (LiveContainer IPA)
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+
       - name: Install XcodeGen
         run: brew install xcodegen
+
       - name: Generate Xcode project
         run: xcodegen generate
-      - name: Build iOS Simulator app
-        run: xcodebuild -project MoiCustom.xcodeproj -scheme MoiCustom -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-      - name: Upload simulator app
+
+      - name: Build unsigned iOS device app
+        run: |
+          xcodebuild \
+            -project MoiCustom.xcodeproj \
+            -scheme MoiCustom \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/MoiCustom.app Payload/
+          /usr/bin/zip -r MoiCustom.ipa Payload
+
+      - name: Upload IPA for LiveContainer
         uses: actions/upload-artifact@v4
         with:
-          name: MoiCustom-iOS-Simulator
-          path: build/Build/Products/Debug-iphonesimulator/MoiCustom.app
+          name: MoiCustom-unsigned-IPA
+          path: MoiCustom.ipa
+          if-no-files-found: error
+          retention-days: 14
