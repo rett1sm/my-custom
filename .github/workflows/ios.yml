@@ -1,4 +1,4 @@
-name: Build MoiCustom IPA
+name: Build MyCustom IPA
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: moicustom-ipa-${{ github.ref }}
+  group: mycustom-ipa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,8 +43,8 @@ jobs:
           xcodebuild \
             -quiet \
             -jobs "$(sysctl -n hw.ncpu)" \
-            -project MoiCustom.xcodeproj \
-            -scheme MoiCustom \
+            -project MyCustom.xcodeproj \
+            -scheme MyCustom \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -57,19 +57,19 @@ jobs:
       - name: Package IPA
         run: |
           set -euo pipefail
-          APP_PATH="build/Build/Products/Release-iphoneos/MoiCustom.app"
+          APP_PATH="build/Build/Products/Release-iphoneos/MyCustom.app"
           test -d "$APP_PATH"
           test -f "$APP_PATH/Info.plist"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          /usr/bin/zip -qry MoiCustom-unsigned.ipa Payload
-          test -s MoiCustom-unsigned.ipa
-          unzip -l MoiCustom-unsigned.ipa | head -30
+          /usr/bin/zip -qry MyCustom-unsigned.ipa Payload
+          test -s MyCustom-unsigned.ipa
+          unzip -l MyCustom-unsigned.ipa | head -30
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: MoiCustom-unsigned-IPA
-          path: MoiCustom-unsigned.ipa
+          name: MyCustom-unsigned-IPA
+          path: MyCustom-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
