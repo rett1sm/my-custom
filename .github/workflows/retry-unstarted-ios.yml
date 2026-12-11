@@ -1,0 +1,31 @@
+name: Retry unstarted iOS build
+
+on:
+  workflow_run:
+    workflows: ["Build MyCustom IPA"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retry only jobs cancelled before any step started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          jobs="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs")"
+          unstarted="$(printf '%s' "$jobs" | jq '[.jobs[] | select(.conclusion == "cancelled" and ((.steps // []) | length == 0))] | length')"
+          if [ "$unstarted" -gt 0 ]; then
+            echo "Found $unstarted cancelled job(s) with no executed steps; retrying."
+            gh run rerun "$RUN_ID" --failed --repo "$GH_REPO"
+          else
+            echo "No runner-acquisition cancellation detected; not retrying."
+          fi
