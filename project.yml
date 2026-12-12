@@ -1,19 +1,19 @@
-name: MyCustom
+name: Rettogram
 options:
-  bundleIdPrefix: com.mycustom
+  bundleIdPrefix: com.rettogram
   deploymentTarget:
     iOS: "17.0"
 targets:
-  MyCustom:
+  Rettogram:
     type: application
     platform: iOS
     sources:
       - Sources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.mycustom.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.rettogram.ios
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: MyCustom
+        INFOPLIST_KEY_CFBundleDisplayName: Rettogram
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
