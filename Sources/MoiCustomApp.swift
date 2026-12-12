@@ -33,10 +33,17 @@ private struct RettogramRootView: View {
 }
 
 private struct ChatsView: View {
+    private struct DemoChat: Identifiable {
+        let id: String
+        let title: String
+        let subtitle: String
+        let symbol: String
+    }
+
     private let examples = [
-        ("Избранное", "Заметки и сохранённые сообщения", "bookmark.fill"),
-        ("Друзья", "Последнее сообщение появится здесь", "person.2.fill"),
-        ("Музыка", "Плейлисты и аудио", "music.note")
+        DemoChat(id: "saved", title: "Избранное", subtitle: "Заметки и сохранённые сообщения", symbol: "bookmark.fill"),
+        DemoChat(id: "friends", title: "Друзья", subtitle: "Последнее сообщение появится здесь", symbol: "person.2.fill"),
+        DemoChat(id: "music", title: "Музыка", subtitle: "Плейлисты и аудио", symbol: "music.note")
     ]
 
     var body: some View {
@@ -58,14 +65,14 @@ private struct ChatsView: View {
                     .listRowBackground(RettogramStyle.panel)
                 }
                 Section("Демо-чаты") {
-                    ForEach(examples, id: \.0) { item in
+                    ForEach(examples) { item in
                         Label {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(item.0)
-                                Text(item.1).font(.caption).foregroundStyle(RettogramStyle.muted)
+                                Text(item.title)
+                                Text(item.subtitle).font(.caption).foregroundStyle(RettogramStyle.muted)
                             }
                         } icon: {
-                            Image(systemName: item.2).foregroundStyle(RettogramStyle.red)
+                            Image(systemName: item.symbol).foregroundStyle(RettogramStyle.red)
                         }
                         .listRowBackground(RettogramStyle.panel)
                     }
