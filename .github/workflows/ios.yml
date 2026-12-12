@@ -1,13 +1,12 @@
-name: Build MyCustom IPA
+name: Build Rettogram IPA
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-# Do not cancel a build just because another commit was pushed.
 concurrency:
-  group: mycustom-ipa-${{ github.ref }}
+  group: rettogram-ipa-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -18,36 +17,25 @@ jobs:
     name: Build unsigned iOS IPA
     runs-on: macos-26
     timeout-minutes: 45
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Select Xcode
-        run: |
-          xcodebuild -version
-
+      - name: Show Xcode version
+        run: xcodebuild -version
       - name: Install XcodeGen
         run: |
           if ! command -v xcodegen >/dev/null 2>&1; then
             brew install xcodegen
           fi
           xcodegen --version
-
       - name: Generate project
         run: xcodegen generate
-
-      - name: Verify generated project
-        run: |
-          test -d MyCustom.xcodeproj
-          xcodebuild -list -project MyCustom.xcodeproj
-
       - name: Build for physical iPhone
         run: |
           set -o pipefail
           xcodebuild \
-            -project MyCustom.xcodeproj \
-            -scheme MyCustom \
+            -project Rettogram.xcodeproj \
+            -scheme Rettogram \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -56,24 +44,21 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
-
       - name: Package IPA
         run: |
           set -euo pipefail
-          APP_PATH="build/Build/Products/Release-iphoneos/MyCustom.app"
+          APP_PATH="build/Build/Products/Release-iphoneos/Rettogram.app"
           test -d "$APP_PATH"
           test -f "$APP_PATH/Info.plist"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          /usr/bin/zip -qry MyCustom-unsigned.ipa Payload
-          test -s MyCustom-unsigned.ipa
-          unzip -t MyCustom-unsigned.ipa
-          unzip -l MyCustom-unsigned.ipa | head -30
-
+          /usr/bin/zip -qry Rettogram-unsigned.ipa Payload
+          test -s Rettogram-unsigned.ipa
+          unzip -t Rettogram-unsigned.ipa
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: MyCustom-unsigned-IPA
-          path: MyCustom-unsigned.ipa
+          name: Rettogram-unsigned-IPA
+          path: Rettogram-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
